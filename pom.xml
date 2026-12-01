@@ -55,8 +55,8 @@
 
     <repositories>
         <repository>
-            <id>jcenter</id>
-            <url>https://jcenter.bintray.com/</url>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
         </repository>
     </repositories>
 
@@ -68,13 +68,34 @@
         </dependency>
 
         <dependency>
-            <groupId>io.github.novacrypto</groupId>
+            <groupId>com.github.NovaCrypto</groupId>
             <artifactId>BIP39</artifactId>
-            <version>0.1.9</version>
+            <version>0.1.8</version>
+            <exclusions>
+                <!-- BIP39 0.1.8 的 ToRuntime/SHA256 传递依赖只存在于 jcenter,下面改用 Central 版本 -->
+                <exclusion>
+                    <groupId>io.github.novacrypto</groupId>
+                    <artifactId>ToRuntime</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.github.novacrypto</groupId>
+                    <artifactId>SHA256</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novacrypto</groupId>
+            <artifactId>ToRuntime</artifactId>
+            <version>2022.01.17</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.novacrypto</groupId>
+            <artifactId>SHA256</artifactId>
+            <version>2022.01.17</version>
         </dependency>
 
         <dependency>
-            <groupId>io.github.novacrypto</groupId>
+            <groupId>com.github.NovaCrypto</groupId>
             <artifactId>Base58</artifactId>
             <version>0.1.2</version>
         </dependency>
@@ -105,9 +126,9 @@
         </dependency>
 
         <dependency>
-            <groupId>org.ethereum</groupId>
+            <groupId>com.hedera.hashgraph</groupId>
             <artifactId>ethereumj-core</artifactId>
-            <version>1.8.1-RELEASE</version>
+            <version>1.12.0-v0.5.0</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.ethereum</groupId>
@@ -116,6 +137,10 @@
                 <exclusion>
                     <groupId>org.ethereum</groupId>
                     <artifactId>solcJ-all</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.ethereum</groupId>
+                    <artifactId>leveldbjni-all</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>

@@ -18,6 +18,14 @@ public class AccountTest {
     }
 
     @Test
+    public void generateSm2Signature() throws Exception {
+        Account account = new Account(SignatureScheme.SM3WITHSM2);
+        byte[] signature = account.generateSignature("hello".getBytes(), SignatureScheme.SM3WITHSM2, null);
+        assertTrue(account.verifySignature("hello".getBytes(), signature));
+        assertFalse(account.verifySignature("tampered".getBytes(), signature));
+    }
+
+    @Test
     public void serializePublicKey() throws Exception {
         Account account = new Account(SignatureScheme.SHA256WITHECDSA);
         byte[] publickey = account.serializePublicKey();

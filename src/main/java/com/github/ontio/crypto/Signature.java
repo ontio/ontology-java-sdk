@@ -27,23 +27,25 @@ public class Signature {
             throw new SDKException(ErrorCode.ParamError);
         }
 
-        if (data.length == 65) {
-            SignatureScheme[] schemes = SignatureScheme.values();
-            if (data[0] > schemes.length) {
-                throw new SDKException(ErrorCode.UnsupportedSignatureScheme);
-            }
-            this.scheme = schemes[data[0]];
-        } else if (data.length == 64) { // use default scheme
-            byte[] temp = new byte[65];
-            temp[0] = 1;
-            System.arraycopy(data, 0, temp, 1, 64);
-            data = temp;
+        if (data.length == 64) { // no scheme byte, use default scheme
             this.scheme = SignatureScheme.SHA256WITHECDSA;
-        } else {
+            this.value = data;
+            return;
+        }
+        if (data.length < 65) {
             throw new Exception(ErrorCode.InvalidSignatureDataLen);
         }
+
+        SignatureScheme[] schemes = SignatureScheme.values();
+        int schemeIndex = data[0] & 0xFF;
+        if (schemeIndex >= schemes.length) {
+            throw new SDKException(ErrorCode.UnsupportedSignatureScheme);
+        }
+        this.scheme = schemes[schemeIndex];
+
         if (scheme == SignatureScheme.SM3WITHSM2) {
-            int i = 0;
+            // layout: scheme | ID | 0x00 | signature, ID is variable length
+            int i = 1;
             while (i < data.length && data[i] != 0) {
                 i++;
             }
@@ -52,7 +54,13 @@ public class Signature {
             }
             this.param = new SM2ParameterSpec(Arrays.copyOfRange(data, 1, i));
             this.value = Arrays.copyOfRange(data, i + 1, data.length);
+            if (this.value.length != 64) {
+                throw new Exception(ErrorCode.InvalidSignatureDataLen);
+            }
         } else {
+            if (data.length != 65) {
+                throw new Exception(ErrorCode.InvalidSignatureDataLen);
+            }
             this.value = Arrays.copyOfRange(data, 1, data.length);
         }
     }

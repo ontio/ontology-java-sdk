@@ -19,4 +19,4 @@ jobs:
       - name: Compile
         run: mvn -B -Dgpg.skip=true -DskipTests compile
       - name: Offline unit tests
-        run: mvn -B -Dgpg.skip=true test -Dtest='AccountTest,MnemonicTest,HdPrivateKeyTest,HdPublicKeyTest,AddressTest,HelperTest,BinaryReaderTest,BinaryWriterTest,EIP155Test'
+        run: mvn -B -Dgpg.skip=true test -Dtest='AccountTest,SignatureTest,MnemonicTest,HdPrivateKeyTest,HdPublicKeyTest,AddressTest,HelperTest,BinaryReaderTest,BinaryWriterTest,EIP155Test'

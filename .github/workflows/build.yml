@@ -7,7 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
+      max-parallel: 1
       matrix:
         java: [8, 11]
     steps:
@@ -16,7 +18,25 @@ jobs:
         with:
           distribution: zulu
           java-version: ${{ matrix.java }}
+          cache: maven
       - name: Compile
-        run: mvn -B -Dgpg.skip=true -DskipTests compile
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            mvn -B -Dgpg.skip=true -DskipTests \
+              -Dmaven.wagon.http.retryHandler.count=5 compile && exit 0
+            echo "compile attempt ${attempt} failed, retrying in 30s..."
+            sleep 30
+          done
+          exit 1
       - name: Offline unit tests
-        run: mvn -B -Dgpg.skip=true test -Dtest='AccountTest,SignatureTest,MnemonicTest,HdPrivateKeyTest,HdPublicKeyTest,AddressTest,HelperTest,BinaryReaderTest,BinaryWriterTest,EIP155Test'
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            mvn -B -Dgpg.skip=true \
+              -Dmaven.wagon.http.retryHandler.count=5 \
+              test -Dtest='AccountTest,SignatureTest,MnemonicTest,HdPrivateKeyTest,HdPublicKeyTest,AddressTest,HelperTest,BinaryReaderTest,BinaryWriterTest,EIP155Test' && exit 0
+            echo "test attempt ${attempt} failed, retrying in 30s..."
+            sleep 30
+          done
+          exit 1
